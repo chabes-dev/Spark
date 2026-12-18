@@ -449,6 +449,7 @@ module.exports.writer_look = async ({ newDevice, ok }) => {
   await pg.waitForSelector("#dtext");
   ok("writer: no scene and no theme picker on the writing screen", !(await pg.$("#canvas .scene")) && !(await pg.isVisible("#ctheme")));
   ok("writer: a Focus switch instead", (await pg.textContent("#cfocus")) === "Focus · Sentence");
+  ok("writer: an empty page shows only the caret, at the writing size (no hint text)", await pg.evaluate(() => { const ta = document.querySelector("#dtext"), cs = getComputedStyle(ta, "::placeholder"); return cs.color === "rgba(0, 0, 0, 0)" && !!document.querySelector(".iawrap.on .iacaret") && Math.abs(parseFloat(getComputedStyle(ta).fontSize) - WSIZES[S.settings.wsize] * .86) < .5; }));
   await pg.click("#dtext");
   await pg.keyboard.type("The first one ends here. Then a second sentence that keeps on going and going so it wraps over the line more than once, which is the point of it all");
   await pg.waitForTimeout(150);

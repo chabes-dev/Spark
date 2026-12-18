@@ -100,7 +100,7 @@ The app still works fully offline/without the server: local data is the master c
   (`focusPaint`, `focusRange`); the textarea's text and caret go transparent. Colours sampled from iA: writing paper
   #F1F1F1, ink #141414, faded #ABABAB, UI accent iA cyan #12B8F2; **iA caret** = `.iacaret` in the copy (soft blue #94BDF3,
   ~0.14em wide, 1.6em tall, blinks only when idle; `.iawrap.caret` while focused with no selection). Focus · Off keeps the
-  copy (all dark) so the caret stays. Classic is untouched.
+  copy (all dark) so the caret stays. Empty new writing shows no hint text, just the caret at the writing size (owner's choice). Classic is untouched.
 - Themes (canvas only, always light): `THEMES` + `THEME_LABEL` + `THEME_SWATCH`, picked from a popover. A theme can set
   `--ink*` and `--cfont` (Typewriter uses Courier Prime).
 - Scenes (`hills`, `dawn`, `snow`) are art themes drawn in code: `sceneHtml`/`applyScene` put a `.scene` layer

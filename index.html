@@ -701,7 +701,9 @@ html[data-look="writer"] .dumpbody,html[data-look="writer"] .writebody{max-width
 .iafocus b{font-weight:inherit;color:var(--ink)}
 .iawrap.on .iafocus{display:block}
 .iawrap.on .cwrite{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
-.iawrap.on .cwrite::placeholder{color:var(--ink-3);-webkit-text-fill-color:var(--ink-3)}
+/* Writer: an empty page is just the caret (no hint text), already at the writing size so nothing jumps on the first key */
+.iawrap.on .cwrite::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+html[data-look="writer"] .canvaswrap .iawrap.on .cwrite:placeholder-shown{font-size:calc(var(--wsize,22px)*.86);line-height:1.7}
 .iawrap.on .cwrite::selection{background:rgba(148,189,243,.35)}
 /* iA's caret: a thick, tall soft-blue bar (browsers can't thicken their own), drawn in the copy; blinks only while you pause */
 .iacaret{position:relative}
