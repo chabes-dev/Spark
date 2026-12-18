@@ -89,6 +89,15 @@ The app still works fully offline/without the server: local data is the master c
   session, leaving a new free entry. Pages-done screen has its own field (`#pdtitle`). Dumps store `title`; sessions use
   `sparkText` as their title. Empty writing is never asked. An empty title placeholder (`.sname.autofade`) fades out
   once writing starts (`.typing`); a typed title stays.
+- **Writer look** (owner trying it for a few weeks, 2026-12): an iA Writer-inspired finish, `settings.look`
+  (`classic` default | `writer`, per device) → `html[data-look]` (`applyLook`, also in `render`). Header **iA** switch
+  (`#lookbtn`, `toggleLook`); ⋯ menu has "Writer look · on/off" (`#lookmenu`) and hide/show the switch
+  (`settings.lookToggle`, `#looktog`). CSS overrides only (tokens, off-white #F5F5F5, hairlines instead of shadows,
+  blue accent #1592E6); fonts are iA Writer Duo/Mono (SIL OFL, from @fontsource) self-hosted in `fonts/`.
+  Writing screen in Writer: one paper (themes/scenes hidden, `#ctheme` hidden, `applyScene` skips), Duo at 0.86×wsize,
+  line-height 1.8, and **focus mode** instead of the top fade on new writing (`settings.focus`: sentence|paragraph|off,
+  `#cfocus` pill, `cycleFocus`): `wireFocus` wraps the textarea in `.iawrap` with an `.iafocus` copy behind it
+  (`focusPaint`, `focusRange`); the textarea's text goes transparent. Classic is untouched.
 - Themes (canvas only, always light): `THEMES` + `THEME_LABEL` + `THEME_SWATCH`, picked from a popover. A theme can set
   `--ink*` and `--cfont` (Typewriter uses Courier Prime).
 - Scenes (`hills`, `dawn`, `snow`) are art themes drawn in code: `sceneHtml`/`applyScene` put a `.scene` layer

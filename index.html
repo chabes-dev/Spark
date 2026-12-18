@@ -665,6 +665,48 @@ mark{background:#F3E2A6;color:inherit;border-radius:3px;padding:0 1px}
 @media(max-width:640px){.topr{order:1}.top .nav{order:2;width:100%;margin-top:6px}.topr .synctag{display:none}.ptab th:nth-child(4),.ptab td:nth-child(4){display:none}.dcal .bigstats{gap:18px}.bigstart br{display:none}}
 @media(max-width:640px){body{padding:0 18px 90px}.pbtns{grid-template-columns:1fr}.top{flex-wrap:wrap}.stat{width:100%;text-align:left;margin-left:0}.card{padding:20px 18px}.bigstats{gap:22px}.sparkgrid{grid-template-columns:1fr}.durchips{gap:8px}.cbar{padding:16px 18px}.cbody{padding:16px 20px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- Writer look: an iA Writer-inspired finish (html[data-look="writer"], settings.look; Classic stays the default) ---- */
+@font-face{font-family:'iA Writer Duo';src:url(fonts/ia-writer-duo-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'iA Writer Duo';src:url(fonts/ia-writer-duo-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'iA Writer Duo';src:url(fonts/ia-writer-duo-latin-700-normal.woff2) format('woff2');font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:'iA Writer Mono';src:url(fonts/ia-writer-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'iA Writer Mono';src:url(fonts/ia-writer-mono-latin-700-normal.woff2) format('woff2');font-weight:500 900;font-style:normal;font-display:swap}
+html[data-look="writer"]{
+  --serif:'iA Writer Duo',ui-monospace,Menlo,monospace;--sans:'iA Writer Duo',ui-monospace,Menlo,monospace;--mono:'iA Writer Mono',ui-monospace,Menlo,monospace;
+  --r:10px;--paper:#F5F5F5;--surface:#FFFFFF;
+  --ink:#1B1B1B;--ink-2:#5F5F5F;--ink-3:#9D9D9D;
+  --ember:#1592E6;--ember-2:#9DD0F3;--ember-soft:#E6F3FC;
+  --dusk:#777777;--ash:#E1E1E1;--ash-2:#EBEBEB;
+  --shadow:0 0 0 1px #E6E6E6;--shadow-2:0 0 0 1px #E1E1E1,0 18px 40px -24px rgba(0,0,0,.22);
+}
+html[data-look="writer"] body{background-image:none;font-size:17px}
+html[data-look="writer"] .title{font-size:26px;font-weight:700;letter-spacing:0}
+html[data-look="writer"] .spark .stitle{letter-spacing:0}
+html[data-look="writer"] .sheet{border-radius:14px;box-shadow:var(--shadow-2)}
+html[data-look="writer"] .startblock{border-radius:14px}
+html[data-look="writer"] .hc.l1{background:#D3EAF9}html[data-look="writer"] .hc.l3{background:#5AB2EE}
+html[data-look="writer"] ::selection{background:#CDE7FA}
+/* the writing screen: one quiet paper; themes and scenes are Classic-only */
+html[data-look="writer"] .canvaswrap,html[data-look="writer"] .canvaswrap[data-theme]{--cpaper:#F5F5F5;--caccent:#1592E6;--ink:#1B1B1B;--ink-2:#6A6A6A;--ink-3:#B0B0B0;
+  --cfont:'iA Writer Duo',ui-monospace,Menlo,monospace;background-image:none}
+html[data-look="writer"] .scene,html[data-look="writer"] #ctheme{display:none}
+html[data-look="writer"] .cwrite{font-weight:400;caret-color:var(--caccent);transition:none}
+html[data-look="writer"] .canvaswrap .cwrite:not(:placeholder-shown),html[data-look="writer"] .canvaswrap .cwrite.big:not(:placeholder-shown){
+  font-size:calc(var(--wsize,22px)*.86);line-height:1.8}
+html[data-look="writer"] .dumpbody,html[data-look="writer"] .writebody{max-width:720px}
+/* focus mode: the textarea's own text goes clear and a copy behind it greys out all but the current sentence/paragraph */
+.iawrap{position:relative;width:100%;flex-shrink:0}
+.iafocus{position:absolute;pointer-events:none;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;overflow:hidden;color:var(--ink-3);display:none}
+.iafocus b{font-weight:inherit;color:var(--ink)}
+.iawrap.on .iafocus{display:block}
+.iawrap.on .cwrite{color:transparent;-webkit-text-fill-color:transparent}
+.iawrap.on .cwrite::selection{background:rgba(21,146,230,.22)}
+/* the header switch between Classic and Writer */
+.lookbtn{height:30px;padding:0 11px;border-radius:999px;border:1.5px solid var(--ash);background:transparent;color:var(--ink-2);
+  font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.lookbtn:hover{border-color:var(--ember);color:var(--ember)}
+.lookbtn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 </style>
 </head>
 <body>
@@ -699,7 +741,8 @@ function wc(t){return t&&t.trim()?t.trim().split(/\s+/).length:0}
 let S=load()||{sparks:[],sessions:[],dumps:[],motivators:[],active:null,dumpDraft:null,settings:{},ui:{showExplored:false}};
 S.sparks=S.sparks||[];S.sessions=S.sessions||[];S.dumps=S.dumps||[];S.motivators=S.motivators||[];
 S.ui=Object.assign({showExplored:false,view:'sparks'},S.ui||{});
-S.settings=Object.assign({soundscape:'off',typing:'classic',typingVol:.5,wsize:2,theme:'default',dumpMin:2,lockPages:true,lockWrite:false},S.settings||{});
+S.settings=Object.assign({soundscape:'off',typing:'classic',typingVol:.5,wsize:2,theme:'default',dumpMin:2,lockPages:true,lockWrite:false,look:'classic',lookToggle:true,focus:'sentence'},S.settings||{});
+applyLook();
 
 /* ---- migration: string collections (dumps only) -> projects (sparks, sessions, dumps) ---- */
 if(!Array.isArray(S.projects)){
@@ -1845,7 +1888,7 @@ function sceneHtml(t){
 }
 function applyScene(c){
   const old=c.querySelector(':scope>.scene');if(old)old.remove();
-  const h=sceneHtml(S.settings.theme);if(!h)return;
+  const h=lookWriter()?'':sceneHtml(S.settings.theme);if(!h)return;
   c.insertAdjacentHTML('afterbegin',h);
   const cv=c.querySelector(':scope>.scene canvas');if(cv)snowfall(cv);
 }
@@ -2133,6 +2176,7 @@ function cbarInner(){
     <button class="cpill" id="ckeys">Keys · ${TYPE_LABEL[S.settings.typing]}</button>
     <button class="cpill" id="ctheme">Theme · ${THEME_LABEL[S.settings.theme]}</button>
     <button class="cpill" id="csize">Aa · ${WSIZE_LABEL[S.settings.wsize]}</button>
+    ${hasLock()&&lookWriter()?`<button class="cpill" id="cfocus" title="Keep only the current sentence or paragraph dark">Focus · ${FOCUS_LABEL[S.settings.focus]||'Sentence'}</button>`:''}
     ${timerPill}${hasLock()?`<button class="cpill${S.settings[lockKey()]?' on':''}" id="clock" title="Locked: you can only add words at the end">${lockLabel()}</button>`:''}
     <button class="cpill" id="cproj">Project · ${esc((projById(currentProjectId())||{name:'None'}).name)}</button>
     <div class="cmotiv">${currentMotivator?esc(currentMotivator.text):''}</div>
@@ -2312,6 +2356,7 @@ function wireCanvas(c){
   const kb=c.querySelector('#ckeys');if(kb)kb.onclick=()=>togglePopover('keys');
   const tb=c.querySelector('#ctheme');if(tb)tb.onclick=toggleThemePopover;
   const zb=c.querySelector('#csize');if(zb)zb.onclick=toggleSizePopover;
+  const fb=c.querySelector('#cfocus');if(fb)fb.onclick=()=>cycleFocus(fb);
   const pb=c.querySelector('#cproj');if(pb)pb.onclick=toggleProjPopover;
 
   if(PHASE==='dump'){
@@ -2442,10 +2487,61 @@ function updateFade(ta,body){
   const off=ta.getBoundingClientRect().top-body.getBoundingClientRect().top,h=body.clientHeight;
   ta.style.setProperty('--f0',(-off+h*.03)+'px');ta.style.setProperty('--f1',(-off+h*.36)+'px');
 }
+
+/* ---- Writer look (iA Writer-inspired) ---- */
+function lookWriter(){return S.settings.look==='writer'}
+function applyLook(){document.documentElement.dataset.look=S.settings.look==='writer'?'writer':'classic'}
+function toggleLook(){S.settings.look=lookWriter()?'classic':'writer';saveLocal();applyLook();render();toast(lookWriter()?'Writer look':'Classic look')}
+const FOCUS_MODES=['sentence','paragraph','off'],FOCUS_LABEL={sentence:'Sentence',paragraph:'Paragraph',off:'Off'};
+/* [start,end) of the sentence or paragraph around the caret; a just-finished sentence stays lit until the next one starts */
+function focusRange(v,pos,mode){
+  const ps=v.lastIndexOf('\n',pos-1)+1;let pe=v.indexOf('\n',pos);if(pe<0)pe=v.length;
+  if(mode==='paragraph')return [ps,pe];
+  const para=v.slice(ps,pe),rel=pos-ps,cuts=[0],re=/[.!?…]+["'”’)\]]*\s+/g;let m;
+  while((m=re.exec(para)))cuts.push(m.index+m[0].length);
+  if(cuts[cuts.length-1]!==para.length)cuts.push(para.length);
+  for(let i=0;i<cuts.length-1;i++)if(rel<cuts[i+1]||i===cuts.length-2)return [ps+cuts[i],ps+cuts[i+1]];
+  return [ps,ps];
+}
+function focusPaint(ta){
+  const w=ta.parentNode;if(!w||!w.classList.contains('iawrap'))return;
+  const m=w.querySelector('.iafocus'),v=ta.value,mode=S.settings.focus;
+  const on=lookWriter()&&mode!=='off'&&v.length>0;
+  w.classList.toggle('on',on);if(!on)return;
+  const cs=getComputedStyle(ta);
+  ['boxSizing','fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','wordSpacing','textTransform','textIndent','textAlign','tabSize',
+   'paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth'].forEach(k=>m.style[k]=cs[k]);
+  m.style.borderStyle='solid';m.style.borderColor='transparent';
+  m.style.left=ta.offsetLeft+'px';m.style.top=ta.offsetTop+'px';m.style.width=ta.offsetWidth+'px';m.style.height=ta.offsetHeight+'px';
+  const [a,e]=focusRange(v,ta.selectionEnd,mode),b=document.createElement('b');b.textContent=v.slice(a,e);
+  m.replaceChildren(document.createTextNode(v.slice(0,a)),b,document.createTextNode(v.slice(e)));
+  m.scrollTop=ta.scrollTop;
+}
+function wireFocus(ta){
+  if(!ta.parentNode.classList.contains('iawrap')){
+    const had=document.activeElement===ta,w=document.createElement('div');w.className='iawrap';
+    ta.before(w);w.appendChild(ta);
+    const m=document.createElement('div');m.className='iafocus';m.setAttribute('aria-hidden','true');w.prepend(m);
+    if(had)ta.focus({preventScroll:true});
+  }
+  const f=()=>focusPaint(ta);
+  ['input','keyup','click','focus','transitionend'].forEach(ev=>ta.addEventListener(ev,f));
+  const sel=()=>{if(!ta.isConnected){document.removeEventListener('selectionchange',sel);return}if(document.activeElement===ta)f()};
+  document.addEventListener('selectionchange',sel);
+  new ResizeObserver(f).observe(ta);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);
+  f();
+}
+function cycleFocus(btn){
+  const i=FOCUS_MODES.indexOf(S.settings.focus);S.settings.focus=FOCUS_MODES[(i+1)%FOCUS_MODES.length];saveLocal();
+  btn.textContent='Focus · '+FOCUS_LABEL[S.settings.focus];
+  const ta=document.querySelector('#canvas .cbody.tw textarea.cwrite');if(ta){focusPaint(ta);ta.focus({preventScroll:true})}
+}
 function wireTypewriterScroll(c){
   const ta=c.querySelector('.cbody.tw textarea.cwrite');if(!ta)return;
   const body=ta.closest('.cbody.tw');
-  if(hasLock()){ // new writing only (pages, sessions, free entries); reading old entries back stays crisp
+  if(hasLock()&&lookWriter())wireFocus(ta); // Writer look: focus mode instead of the fade
+  else if(hasLock()){ // new writing only (pages, sessions, free entries); reading old entries back stays crisp
     ta.classList.add('fading');
     const f=()=>updateFade(ta,body);
     body.addEventListener('scroll',f,{passive:true});ta.addEventListener('input',f);new ResizeObserver(f).observe(body);
@@ -2662,6 +2758,7 @@ function sparkCard(s,words){
     </div></div>`;
 }
 function render(){
+  applyLook();
   if(S.ui.view==='project'&&!projById(S.ui.projectId))S.ui.view='desk';
   app.innerHTML=pageHtml(S.ui.view);
   wire();
@@ -2674,11 +2771,12 @@ function pageHtml(view){
   return `<div class="wrap wide">
     <div class="top"><div class="title">Spark</div>
       <nav class="nav" id="nav"><span class="navind" id="navind"></span>${[['desk','Desk'],['history','History'],['sparks','Sparks']].map(([v,l])=>`<button class="navb ${tab===v?'on':''}" data-view="${v}">${l}</button>`).join('')}</nav>
-      <div class="topr">${syncTxt?`<button class="synctag" id="synctag">${syncTxt}</button>`:''}<button class="morebtn" id="morebtn" aria-label="More">⋯</button>
+      <div class="topr">${syncTxt?`<button class="synctag" id="synctag">${syncTxt}</button>`:''}${S.settings.lookToggle?`<button class="lookbtn${lookWriter()?' on':''}" id="lookbtn" title="${lookWriter()?'Writer look is on: back to Classic':'Try the Writer look'}" aria-pressed="${lookWriter()}">iA</button>`:''}<button class="morebtn" id="morebtn" aria-label="More">⋯</button>
         <div class="topmenu" id="topmenu">
           <button id="syncbtn">⟳ Sync &amp; email</button><button id="backupbtn">↓ Backup &amp; restore</button>
           <button id="importbtn">✉ Import emails</button><button id="exportbtn">↧ Export morning pages (.txt)</button>
-          <button id="motivbtn">✦ Motivators</button></div></div></div>
+          <button id="motivbtn">✦ Motivators</button>
+          <button id="lookmenu">◐ Writer look · ${lookWriter()?'on':'off'}</button><button id="looktog">${S.settings.lookToggle?'Hide':'Show'} the look switch</button></div></div></div>
     ${!STORE_OK?`<div class="alarm"><b>This copy can't save.</b> Storage is blocked here. Download the file and open it from your own machine.</div>`:''}
     ${S.active&&S.active.paused!=null?`<div class="pausebar"><span>Paused · <b>${esc(S.active.sparkText||'Freewriting')}</b> · ${Math.max(1,Math.round(S.active.paused/60000))} min left</span>
       <button class="btn btn-hot" id="resumebtn">Resume</button><button class="btn" id="pfinishbtn">Finish</button></div>`:''}
@@ -3111,6 +3209,9 @@ function wire(){
   const stg=document.getElementById('synctag');if(stg)stg.onclick=openSync;
   const exb=document.getElementById('exportbtn');if(exb)exb.onclick=()=>{if(S.dumps.length)exportDumps();else toast('no morning pages yet')};
   const mvb=document.getElementById('motivbtn');if(mvb)mvb.onclick=openMotivators;
+  const lkb=document.getElementById('lookbtn');if(lkb)lkb.onclick=toggleLook;
+  const lkm=document.getElementById('lookmenu');if(lkm)lkm.onclick=toggleLook;
+  const lkt=document.getElementById('looktog');if(lkt)lkt.onclick=()=>{S.settings.lookToggle=!S.settings.lookToggle;saveLocal();render()};
   const heat=document.getElementById('heat');
   if(heat&&S.ui.view==='desk')heat.onclick=e=>{const c=e.target.closest('[data-day]');if(!c)return;
     DESK_DAY=c.dataset.day===dayKey(Date.now())?null:c.dataset.day;
