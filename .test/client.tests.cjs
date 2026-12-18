@@ -454,12 +454,20 @@ module.exports.writer_look = async ({ newDevice, ok }) => {
   await pg.waitForTimeout(150);
   ok("writer: focus keeps only the sentence being typed dark", (await pg.textContent(".iafocus b")).startsWith("Then a second") && (await pg.evaluate(() => document.querySelector(".iawrap").classList.contains("on"))));
   ok("writer: the textarea's own text is clear so only the copy shows", await pg.$eval("#dtext", (t) => getComputedStyle(t).color === "rgba(0, 0, 0, 0)" && document.activeElement === t));
+  ok("writer: iA's colours on the writing screen (paper #F1F1F1, ink #141414, faded #ABABAB)", await pg.evaluate(() => { const c = getComputedStyle(document.querySelector("#canvas")), m = document.querySelector(".iafocus"); return c.backgroundColor === "rgb(241, 241, 241)" && getComputedStyle(m).color === "rgb(171, 171, 171)" && getComputedStyle(m.querySelector("b")).color === "rgb(20, 20, 20)"; }));
+  ok("writer: iA's caret: thick, tall, soft blue, at the end of the text; the browser's own caret is hidden", await pg.evaluate(() => {
+    const ta = document.querySelector("#dtext"), c = document.querySelector(".iacaret"), a = getComputedStyle(c, "::after");
+    const lh = parseFloat(getComputedStyle(ta).lineHeight), fs = parseFloat(getComputedStyle(ta).fontSize);
+    const r = c.getBoundingClientRect(), top = r.top - ta.getBoundingClientRect().top;
+    return a.backgroundColor === "rgb(148, 189, 243)" && parseFloat(a.width) >= 2.4 && parseFloat(a.height) > fs * 1.5 && parseFloat(a.height) < lh
+      && getComputedStyle(ta).caretColor === "rgba(0, 0, 0, 0)" && Math.abs(top + r.height / 2 - (caretTop(ta) + lh / 2)) < 4 && document.querySelector(".iawrap").classList.contains("caret");
+  }));
   ok("writer: the copy lines up with the caret line", await pg.evaluate(() => { const ta = document.querySelector("#dtext"), b = document.querySelector(".iafocus b"), r = [...b.getClientRects()].pop(); const top = r.top - ta.getBoundingClientRect().top; return Math.abs(top - caretTop(ta)) < 3; }));
   ok("writer: no top fade in Writer (focus replaces it)", !(await pg.$("#dtext.fading")));
   await pg.evaluate(() => document.querySelector("#cfocus").click());
   ok("writer: Focus · Paragraph lights the whole paragraph", (await pg.textContent("#cfocus")) === "Focus · Paragraph" && (await pg.textContent(".iafocus b")).startsWith("The first one"));
   await pg.evaluate(() => document.querySelector("#cfocus").click());
-  ok("writer: Focus · Off shows plain text", (await pg.textContent("#cfocus")) === "Focus · Off" && !(await pg.$(".iawrap.on")));
+  ok("writer: Focus · Off shows all the text dark (the iA caret stays)", (await pg.textContent("#cfocus")) === "Focus · Off" && (await pg.textContent(".iafocus b")).startsWith("The first one") && !!(await pg.$(".iawrap.on .iacaret")));
   await pg.evaluate(() => document.querySelector("#cfocus").click());
   ok("writer: the text is saved as usual", (await pg.evaluate(() => S.dumpDraft && S.dumpDraft.text)).startsWith("The first one ends here."));
   ok("writer: sentence edges", await pg.evaluate(() => {

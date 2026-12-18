@@ -93,11 +93,14 @@ The app still works fully offline/without the server: local data is the master c
   (`classic` default | `writer`, per device) → `html[data-look]` (`applyLook`, also in `render`). Header **iA** switch
   (`#lookbtn`, `toggleLook`); ⋯ menu has "Writer look · on/off" (`#lookmenu`) and hide/show the switch
   (`settings.lookToggle`, `#looktog`). CSS overrides only (tokens, off-white #F5F5F5, hairlines instead of shadows,
-  blue accent #1592E6); fonts are iA Writer Duo/Mono (SIL OFL, from @fontsource) self-hosted in `fonts/`.
+  iA cyan accent); fonts are iA Writer Duo/Mono (SIL OFL, from @fontsource) self-hosted in `fonts/`.
   Writing screen in Writer: one paper (themes/scenes hidden, `#ctheme` hidden, `applyScene` skips), Duo at 0.86×wsize,
   line-height 1.8, and **focus mode** instead of the top fade on new writing (`settings.focus`: sentence|paragraph|off,
   `#cfocus` pill, `cycleFocus`): `wireFocus` wraps the textarea in `.iawrap` with an `.iafocus` copy behind it
-  (`focusPaint`, `focusRange`); the textarea's text goes transparent. Classic is untouched.
+  (`focusPaint`, `focusRange`); the textarea's text and caret go transparent. Colours sampled from iA: writing paper
+  #F1F1F1, ink #141414, faded #ABABAB, UI accent iA cyan #12B8F2; **iA caret** = `.iacaret` in the copy (soft blue #94BDF3,
+  ~0.14em wide, 1.6em tall, blinks only when idle; `.iawrap.caret` while focused with no selection). Focus · Off keeps the
+  copy (all dark) so the caret stays. Classic is untouched.
 - Themes (canvas only, always light): `THEMES` + `THEME_LABEL` + `THEME_SWATCH`, picked from a popover. A theme can set
   `--ink*` and `--cfont` (Typewriter uses Courier Prime).
 - Scenes (`hills`, `dawn`, `snow`) are art themes drawn in code: `sceneHtml`/`applyScene` put a `.scene` layer

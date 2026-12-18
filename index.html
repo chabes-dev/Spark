@@ -676,7 +676,7 @@ html[data-look="writer"]{
   --serif:'iA Writer Duo',ui-monospace,Menlo,monospace;--sans:'iA Writer Duo',ui-monospace,Menlo,monospace;--mono:'iA Writer Mono',ui-monospace,Menlo,monospace;
   --r:10px;--paper:#F5F5F5;--surface:#FFFFFF;
   --ink:#1B1B1B;--ink-2:#5F5F5F;--ink-3:#9D9D9D;
-  --ember:#1592E6;--ember-2:#9DD0F3;--ember-soft:#E6F3FC;
+  --ember:#12B8F2;--ember-2:#8ADAF7;--ember-soft:#E2F5FD;
   --dusk:#777777;--ash:#E1E1E1;--ash-2:#EBEBEB;
   --shadow:0 0 0 1px #E6E6E6;--shadow-2:0 0 0 1px #E1E1E1,0 18px 40px -24px rgba(0,0,0,.22);
 }
@@ -685,23 +685,30 @@ html[data-look="writer"] .title{font-size:26px;font-weight:700;letter-spacing:0}
 html[data-look="writer"] .spark .stitle{letter-spacing:0}
 html[data-look="writer"] .sheet{border-radius:14px;box-shadow:var(--shadow-2)}
 html[data-look="writer"] .startblock{border-radius:14px}
-html[data-look="writer"] .hc.l1{background:#D3EAF9}html[data-look="writer"] .hc.l3{background:#5AB2EE}
-html[data-look="writer"] ::selection{background:#CDE7FA}
+html[data-look="writer"] .hc.l1{background:#D2F1FC}html[data-look="writer"] .hc.l3{background:#45C8F5}
+html[data-look="writer"] ::selection{background:#CDEEFB}
 /* the writing screen: one quiet paper; themes and scenes are Classic-only */
-html[data-look="writer"] .canvaswrap,html[data-look="writer"] .canvaswrap[data-theme]{--cpaper:#F5F5F5;--caccent:#1592E6;--ink:#1B1B1B;--ink-2:#6A6A6A;--ink-3:#B0B0B0;
+html[data-look="writer"] .canvaswrap,html[data-look="writer"] .canvaswrap[data-theme]{--cpaper:#F1F1F1;--caccent:#12B8F2;--icaret:#94BDF3;--ink:#141414;--ink-2:#6A6A6A;--ink-3:#ABABAB;
   --cfont:'iA Writer Duo',ui-monospace,Menlo,monospace;background-image:none}
 html[data-look="writer"] .scene,html[data-look="writer"] #ctheme{display:none}
 html[data-look="writer"] .cwrite{font-weight:400;caret-color:var(--caccent);transition:none}
 html[data-look="writer"] .canvaswrap .cwrite:not(:placeholder-shown),html[data-look="writer"] .canvaswrap .cwrite.big:not(:placeholder-shown){
-  font-size:calc(var(--wsize,22px)*.86);line-height:1.8}
+  font-size:calc(var(--wsize,22px)*.86);line-height:1.7}
 html[data-look="writer"] .dumpbody,html[data-look="writer"] .writebody{max-width:720px}
 /* focus mode: the textarea's own text goes clear and a copy behind it greys out all but the current sentence/paragraph */
 .iawrap{position:relative;width:100%;flex-shrink:0}
 .iafocus{position:absolute;pointer-events:none;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;overflow:hidden;color:var(--ink-3);display:none}
 .iafocus b{font-weight:inherit;color:var(--ink)}
 .iawrap.on .iafocus{display:block}
-.iawrap.on .cwrite{color:transparent;-webkit-text-fill-color:transparent}
-.iawrap.on .cwrite::selection{background:rgba(21,146,230,.22)}
+.iawrap.on .cwrite{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
+.iawrap.on .cwrite::placeholder{color:var(--ink-3);-webkit-text-fill-color:var(--ink-3)}
+.iawrap.on .cwrite::selection{background:rgba(148,189,243,.35)}
+/* iA's caret: a thick, tall soft-blue bar (browsers can't thicken their own), drawn in the copy; blinks only while you pause */
+.iacaret{position:relative}
+.iacaret::after{content:'';position:absolute;left:-1px;top:calc(50% - .8em);width:max(2px,.14em);height:1.6em;border-radius:1px;background:var(--icaret,#94BDF3);
+  animation:iablink 1.06s steps(1) .6s infinite}
+.iawrap:not(.caret) .iacaret::after{display:none}
+@keyframes iablink{50%{opacity:0}}
 /* the header switch between Classic and Writer */
 .lookbtn{height:30px;padding:0 11px;border-radius:999px;border:1.5px solid var(--ash);background:transparent;color:var(--ink-2);
   font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer}
@@ -2506,15 +2513,18 @@ function focusRange(v,pos,mode){
 function focusPaint(ta){
   const w=ta.parentNode;if(!w||!w.classList.contains('iawrap'))return;
   const m=w.querySelector('.iafocus'),v=ta.value,mode=S.settings.focus;
-  const on=lookWriter()&&mode!=='off'&&v.length>0;
+  const on=lookWriter();
   w.classList.toggle('on',on);if(!on)return;
   const cs=getComputedStyle(ta);
   ['boxSizing','fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','wordSpacing','textTransform','textIndent','textAlign','tabSize',
    'paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth'].forEach(k=>m.style[k]=cs[k]);
   m.style.borderStyle='solid';m.style.borderColor='transparent';
   m.style.left=ta.offsetLeft+'px';m.style.top=ta.offsetTop+'px';m.style.width=ta.offsetWidth+'px';m.style.height=ta.offsetHeight+'px';
-  const [a,e]=focusRange(v,ta.selectionEnd,mode),b=document.createElement('b');b.textContent=v.slice(a,e);
-  m.replaceChildren(document.createTextNode(v.slice(0,a)),b,document.createTextNode(v.slice(e)));
+  const p=ta.selectionEnd,[a,e]=mode==='off'?[0,v.length]:focusRange(v,p,mode),b=document.createElement('b');
+  w.classList.toggle('caret',document.activeElement===ta&&ta.selectionStart===ta.selectionEnd);
+  let placed=false;const fill=(el,s,t)=>{ // text s..t into el, with the caret at p (placed once)
+    if(!placed&&p>=s&&p<=t){placed=true;const c=document.createElement('i');c.className='iacaret';el.append(v.slice(s,p),c,v.slice(p,t))}else el.append(v.slice(s,t))};
+  m.replaceChildren();fill(m,0,a);fill(b,a,e);m.append(b);fill(m,e,v.length);
   m.scrollTop=ta.scrollTop;
 }
 function wireFocus(ta){
@@ -2525,7 +2535,7 @@ function wireFocus(ta){
     if(had)ta.focus({preventScroll:true});
   }
   const f=()=>focusPaint(ta);
-  ['input','keyup','click','focus','transitionend'].forEach(ev=>ta.addEventListener(ev,f));
+  ['input','keyup','click','focus','blur','transitionend'].forEach(ev=>ta.addEventListener(ev,f));
   const sel=()=>{if(!ta.isConnected){document.removeEventListener('selectionchange',sel);return}if(document.activeElement===ta)f()};
   document.addEventListener('selectionchange',sel);
   new ResizeObserver(f).observe(ta);
